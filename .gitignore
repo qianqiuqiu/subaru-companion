@@ -1,0 +1,125 @@
+# ── Dependencies ──────────────────────────────────────
+node_modules/
+.venv/
+
+# ── Build artifacts ───────────────────────────────────
+/build/*
+!build/entitlements.mac.plist
+!build/entitlements.mac.inherit.plist
+dist/
+
+# ── Python cache ──────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# ── Local runtime data (SQLite, Chroma, checkpoints) ─
+.awa-subaru*/
+*.sqlite
+*.sqlite3
+chroma/
+tts-settings.json
+asr-settings.json
+runtime-data/
+
+# ── Voice sample assets (large binary, private) ──────
+486V2.5声线/
+audition/
+voice/
+voice_outputs/
+*.pt
+
+# ── Git worktrees ─────────────────────────────────────
+.worktrees/
+.claude/worktrees/
+
+# ── Environment & secrets ─────────────────────────────
+.env
+.env.*
+!.env.example
+*.local
+
+# ── OS junk ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ── Editor / IDE ──────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ── Logs ──────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Lock files (keep package-lock.json & uv.lock) ────
+# package-lock.json  ← tracked
+# uv.lock            ← tracked
+
+# ── Electron / packaging output ───────────────────────
+out/
+release/
+*.asar
+
+# ── Coverage ──────────────────────────────────────────
+coverage/
+.nyc_output/
+htmlcov/
+.coverage
+
+# ── Harness (unused) ─────────────────────────────────
+harness/
+
+# ── Sprint screenshots ───────────────────────────────
+sprint*.png
+
+# ── Misc local dirs ──────────────────────────────────
+cc-switch/
+photo/
+.codex/
+
+# ── Local request payloads ───────────────────────────
+request-body.json
+
+# ── Misc temp files ───────────────────────────────────
+*.tmp
+*.bak
+*.orig
+
+# ── Wallpaper Engine raw assets (large, source-only) ─
+3441465484/
+
+# ── Voice sample generator (separate project) ────────
+Subaru_voice/
+
+# ── vLLM TTS streaming server (separate project) ─────
+vllm-stream-qwen3-tts/
+
+# ── Third-party tools ────────────────────────────────
+tools/
+
+# ── Claude Code local settings ───────────────────────
+.claude/settings.local.json
+CLAUDE.md
+
+# Local art, voice profiles and test outputs
+assets/icons/
+src/renderer-react/assets/
+agent_runtime/character/voices/
+*.wav
+*.mp3
+*.db
+*.sqlite*
+*.onnx
+*.safetensors
+*.pem
+*.key

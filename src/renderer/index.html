@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Awa Subaru Companion</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./index.js"></script>
+  </head>
+  <body>
+    <main id="pet-shell" class="pet-shell" data-state="idle" data-mood="calm">
+      <section class="pet-stage">
+        <div class="backdrop-glow"></div>
+        <div class="pet-aura"></div>
+        <div class="pet-card">
+          <div class="pet-header">
+            <div>
+              <p class="pet-kicker">Desktop Companion</p>
+              <h1>安和昴</h1>
+            </div>
+            <span id="pet-status" class="pet-status">idle · 待机</span>
+          </div>
+
+          <div class="pet-avatar">
+            <div class="halo"></div>
+            <div id="pet-clip-layer" class="pet-clip-layer"></div>
+            <div class="pet-overlay-feedback"></div>
+            <div class="pet-figure">
+              <div class="pet-face">
+                <span class="eye left"></span>
+                <span class="eye right"></span>
+                <span class="mouth"></span>
+              </div>
+            </div>
+          </div>
+
+          <p id="pet-hint" class="pet-hint">我已经在桌面等你了。</p>
+
+          <div class="pet-controls">
+            <button id="record-button" class="primary-action" type="button">按住聆听</button>
+            <div class="text-row">
+              <input id="text-input" type="text" placeholder="悄悄输入一句话..." />
+              <button id="send-button" type="button">送出</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button id="screen-button" type="button">看看屏幕</button>
+            <button id="region-screen-button" type="button">选区截图</button>
+            <button id="settings-button" type="button">设置</button>
+            <button id="open-settings-window-button" class="gear-button" type="button" title="打开设置窗口">⚙</button>
+          </div>
+
+          <section id="onboarding-overlay" class="onboarding-overlay" hidden aria-live="polite">
+            <div class="onboarding-backdrop"></div>
+            <div class="onboarding-panel" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+              <button id="onboarding-close-button" class="onboarding-close-button" type="button" aria-label="关闭新手引导">
+                稍后
+              </button>
+
+              <div class="onboarding-mascot" aria-hidden="true">
+                <div class="onboarding-mascot-figure">
+                  <div class="onboarding-mascot-face">
+                    <span class="onboarding-mascot-eye left"></span>
+                    <span class="onboarding-mascot-eye right"></span>
+                    <span class="onboarding-mascot-mouth"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="onboarding-progress" aria-hidden="true">
+                <span class="onboarding-progress-chip" data-onboarding-progress="api_key">API Key</span>
+                <span class="onboarding-progress-chip" data-onboarding-progress="tts">语音</span>
+                <span class="onboarding-progress-chip" data-onboarding-progress="done">完成</span>
+              </div>
+
+              <div class="onboarding-copy">
+                <p class="onboarding-kicker">嗨，初次见面</p>
+                <h2 id="onboarding-title">让昴陪在你身边～</h2>
+              </div>
+
+              <section class="onboarding-step" data-onboarding-step="api_key">
+                <p class="onboarding-body">
+                  想马上开始聊天的话，可以先把 OpenAI API Key 存起来；如果你想稍后再配，也不会挡住桌宠继续待机。
+                </p>
+                <p id="onboarding-api-key-status" class="onboarding-note"></p>
+                <label class="onboarding-field" for="onboarding-api-key-input">
+                  <span>OpenAI API Key</span>
+                  <input id="onboarding-api-key-input" type="password" placeholder="sk-..." autocomplete="off" />
+                </label>
+                <div class="onboarding-actions">
+                  <button id="onboarding-api-key-skip" class="onboarding-secondary-button" type="button">先跳过</button>
+                  <button id="onboarding-api-key-primary" class="onboarding-primary-button" type="button">保存并继续</button>
+                </div>
+              </section>
+
+              <section class="onboarding-step" data-onboarding-step="tts" hidden>
+                <p class="onboarding-body">挑一个语音引擎就好，后面还能在设置里细调。</p>
+                <div class="onboarding-engine-list">
+                  <label class="onboarding-engine-option">
+                    <input id="onboarding-tts-engine-local" type="radio" name="onboarding-tts-engine" value="qwen_local" />
+                    <span>
+                      <strong>本地 Qwen TTS</strong>
+                      <small>连接本地服务，适合低延迟陪伴。</small>
+                    </span>
+                  </label>
+                  <label class="onboarding-engine-option">
+                    <input id="onboarding-tts-engine-cloud" type="radio" name="onboarding-tts-engine" value="qwen_realtime" />
+                    <span>
+                      <strong>云端 Qwen TTS</strong>
+                      <small>直接走云端语音，配置更轻一点。</small>
+                    </span>
+                  </label>
+                  <label class="onboarding-engine-option">
+                    <input id="onboarding-tts-engine-system" type="radio" name="onboarding-tts-engine" value="windows_fallback" />
+                    <span>
+                      <strong>Windows 系统语音</strong>
+                      <small>无需额外准备，先听到声音再说。</small>
+                    </span>
+                  </label>
+                </div>
+                <div class="onboarding-actions">
+                  <button id="onboarding-tts-skip" class="onboarding-secondary-button" type="button">稍后再调</button>
+                  <button id="onboarding-tts-primary" class="onboarding-primary-button" type="button">保存并继续</button>
+                </div>
+              </section>
+
+              <section class="onboarding-step" data-onboarding-step="done" hidden>
+                <p class="onboarding-body">
+                  好耶！这样就够了～有什么想聊的随时叫我，我都在——无论是陪你聊天、帮你看屏幕，还是就静静待在桌面边上也没关系。
+                </p>
+                <div class="onboarding-actions onboarding-actions-single">
+                  <button id="onboarding-done-primary" class="onboarding-primary-button" type="button">开始使用</button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="settings-panel" class="settings-panel" hidden>
+            <h2>桌宠设置</h2>
+            <p>语音输入会直接采集麦克风音频并交给 ASR 层处理；如果当前环境不支持麦克风，请先使用文字输入。</p>
+            <p>可以用“看看屏幕”按钮主动提交当前屏幕和前台窗口上下文，让桌宠结合你眼前的内容回应。</p>
+            <p>语音播报使用 Windows 系统语音合成，后续可以替换成更贴近角色的声音源。</p>
+            <div class="settings-field">
+              <span>输入模式</span>
+              <div class="text-row">
+                <button id="input-policy-open" type="button">开放</button>
+                <button id="input-policy-work" type="button">工作</button>
+                <button id="input-policy-privacy" type="button">隐私</button>
+              </div>
+            </div>
+            <label class="settings-field" for="input-policy-text-enabled">
+              <span>允许文字输入</span>
+              <input id="input-policy-text-enabled" type="checkbox" />
+            </label>
+            <label class="settings-field" for="input-policy-voice-enabled">
+              <span>允许语音输入</span>
+              <input id="input-policy-voice-enabled" type="checkbox" />
+            </label>
+            <label class="settings-field" for="input-policy-manual-screen-enabled">
+              <span>允许整屏截图</span>
+              <input id="input-policy-manual-screen-enabled" type="checkbox" />
+            </label>
+            <label class="settings-field" for="input-policy-region-screen-enabled">
+              <span>允许选区截图</span>
+              <input id="input-policy-region-screen-enabled" type="checkbox" />
+            </label>
+            <label class="settings-field" for="input-policy-implicit-screen-enabled">
+              <span>允许隐式看屏幕</span>
+              <input id="input-policy-implicit-screen-enabled" type="checkbox" />
+            </label>
+            <div id="whitelist-editor" class="settings-field whitelist-editor" hidden>
+              <div class="whitelist-header">
+                <span>应用白名单</span>
+                <span id="whitelist-status-badge" class="whitelist-badge">未启用</span>
+              </div>
+              <div id="whitelist-hint" class="whitelist-hint" hidden>白名单为空，隐式截图不受限制。添加应用以限制范围。</div>
+              <div id="whitelist-tags" class="whitelist-tags"></div>
+              <div class="whitelist-input-row">
+                <input id="whitelist-input" type="text" placeholder="添加应用名..." />
+                <button id="whitelist-add-button" type="button">添加</button>
+              </div>
+              <div id="whitelist-recent-label" class="whitelist-recent-label" hidden>最近使用:</div>
+              <div id="whitelist-recent-apps" class="whitelist-recent-apps"></div>
+            </div>
+            <button id="restore-input-policy-button" type="button">恢复当前模式默认值</button>
+            <label class="settings-field" for="episode-idle-split-hours">
+              <span>会话空闲切段阈值（小时）</span>
+              <input
+                id="episode-idle-split-hours"
+                type="number"
+                min="0.5"
+                max="24"
+                step="0.5"
+                value="4"
+              />
+            </label>
+            <button id="save-settings-button" type="button">保存设置</button>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>设置 · Awa Subaru Companion</title>
+    <link rel="stylesheet" href="./settingsStyles.css" />
+    <script type="module" src="./settingsPanel.js"></script>
+  </head>
+  <body>
+    <div class="settings-layout">
+      <!-- Left sidebar -->
+      <nav class="settings-sidebar">
+        <div class="sidebar-title">设置</div>
+        <button class="sidebar-item" data-category="general" type="button">通用</button>
+        <button class="sidebar-item active" data-category="voice" type="button">语音</button>
+        <button class="sidebar-item" data-category="memory" type="button">记忆</button>
+        <button class="sidebar-item" data-category="about" type="button">关于</button>
+      </nav>
+
+      <!-- Right content area -->
+      <main class="settings-content">
+
+        <!-- 通用 section -->
+        <section id="section-general" class="settings-section">
+          <h2>通用</h2>
+          <p class="section-description">常规应用设置。</p>
+          <div class="engine-section">
+            <div class="form-group">
+              <label class="form-label">推理后端</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="inference-backend" value="openai" />
+                  <span class="radio-label-text">
+                    <strong>OpenAI</strong>
+                    <span>语音输入、图片理解和文字对话统一走 OpenAI。</span>
+                  </span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="inference-backend" value="self_hosted" />
+                  <span class="radio-label-text">
+                    <strong>Self-hosted Qwen3-VL</strong>
+                    <span>文字和图片理解走自托管服务；语音输入仍可选配 OpenAI。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div id="self-hosted-settings" class="engine-section" hidden>
+              <div class="form-group">
+                <label class="form-label" for="self-hosted-base-url">Base URL</label>
+                <input
+                  id="self-hosted-base-url"
+                  class="settings-input"
+                  type="url"
+                  placeholder="http://127.0.0.1:8001/v1"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="self-hosted-model">Model</label>
+                <input
+                  id="self-hosted-model"
+                  class="settings-input"
+                  type="text"
+                  placeholder="qwen3-vl-8b-instruct"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="self-hosted-api-key">API Key（可选）</label>
+                <input
+                  id="self-hosted-api-key"
+                  class="settings-input"
+                  type="text"
+                  placeholder="留空则不发送认证头"
+                />
+              </div>
+            </div>
+
+            <p style="margin: 0 0 12px; color: var(--settings-text-soft); font-size: 13px;">
+              Self-hosted 模式当前只覆盖文字输入和图片/屏幕理解；如果还想保留语音输入，请继续配置 OpenAI API key。
+            </p>
+
+            <button id="save-general-settings-button" class="btn btn-secondary" type="button">
+              保存通用设置
+            </button>
+          </div>
+
+          <div class="engine-section">
+            <div class="form-group">
+              <label class="form-label">新手引导</label>
+              <p style="margin: 0 0 12px; color: var(--settings-text-soft); font-size: 13px;">
+                如果你想再看一遍初始设置流程，可以从这里重新开始。
+              </p>
+              <button id="replay-onboarding-button" class="btn btn-secondary" type="button">
+                重新体验新手引导
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 语音 section -->
+        <section id="section-voice" class="settings-section active">
+          <h2>语音</h2>
+          <p class="section-description">选择语音合成引擎并配置相关参数。</p>
+
+          <!-- Engine selection -->
+          <div class="form-group">
+            <label class="form-label">合成引擎</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="tts-engine" value="qwen_local" />
+                <span class="radio-label-text">
+                  <strong>本地 Qwen TTS</strong>
+                  <span>通过 WebSocket 连接本地 TTS 服务，低延迟流式合成</span>
+                </span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="tts-engine" value="qwen_realtime" />
+                <span class="radio-label-text">
+                  <strong>云端 Qwen TTS</strong>
+                  <span>使用 Qwen 云端语音合成 API</span>
+                </span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="tts-engine" value="windows_fallback" />
+                <span class="radio-label-text">
+                  <strong>系统语音（兜底）</strong>
+                  <span>使用 Windows 系统 TTS，无需额外配置</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Local TTS settings -->
+          <div id="engine-local-section" class="engine-section">
+            <div class="form-group">
+              <label class="form-label" for="local-ws-url">WebSocket 地址</label>
+              <input
+                id="local-ws-url"
+                class="settings-input"
+                type="url"
+                placeholder="ws://127.0.0.1:8765"
+              />
+            </div>
+
+            <div class="form-group">
+              <div class="status-row">
+                <span id="status-dot" class="status-dot"></span>
+                <span id="status-text">尚未检测</span>
+                <button id="health-check-button" class="btn btn-ghost" type="button">检测连接</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="local-profile">音色 Profile</label>
+              <select id="local-profile" class="settings-select">
+                <option value="default">default</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cloud TTS settings -->
+          <div id="engine-cloud-section" class="engine-section">
+            <div class="form-group">
+              <label class="form-label" for="cloud-voice-id">Voice ID</label>
+              <input
+                id="cloud-voice-id"
+                class="settings-input"
+                type="text"
+                placeholder="例如：longxiaochun"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cloud-api-key">API Key</label>
+              <input
+                id="cloud-api-key"
+                class="settings-input"
+                type="text"
+                placeholder="sk-..."
+              />
+            </div>
+          </div>
+
+          <!-- System TTS settings -->
+          <div id="engine-system-section" class="engine-section">
+            <p style="color: var(--settings-text-soft); font-size: 13px; margin: 0;">
+              使用系统内置语音，无需额外配置。可在 Windows 系统设置中调整语音选项。
+            </p>
+          </div>
+
+          <!-- Action bar -->
+          <div class="action-bar">
+            <button id="save-button" class="btn btn-primary" type="button">保存设置</button>
+            <button id="audition-button" class="btn btn-secondary" type="button">试听效果</button>
+          </div>
+        </section>
+
+        <!-- 记忆 section -->
+        <section id="section-memory" class="settings-section">
+          <h2>记忆</h2>
+          <p class="section-description">管理桌宠的长期记忆与会话数据。</p>
+          <div class="placeholder-section">记忆管理功能将在后续版本中添加。</div>
+        </section>
+
+        <!-- 关于 section -->
+        <section id="section-about" class="settings-section">
+          <h2>关于</h2>
+          <p class="section-description">Awa Subaru Companion</p>
+          <p style="color: var(--settings-text-soft); font-size: 13px; margin-top: 12px;">
+            安和昴 · Girls Band Cry 桌面陪伴应用<br/>
+            Electron + Python LangGraph Runtime<br/>
+            Qwen3-TTS 本地流式语音合成
+          </p>
+        </section>
+
+      </main>
+    </div>
+  </body>
+</html>

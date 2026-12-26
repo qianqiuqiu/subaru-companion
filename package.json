@@ -1,0 +1,110 @@
+{
+  "name": "awa-subaru-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Early desktop companion prototype, March to May 2026.",
+  "main": "dist/app/main/main.js",
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "ensure:electron": "node scripts/ensure-electron.mjs",
+    "build:app": "tsc -p tsconfig.app.json",
+    "build:agent": "node scripts/build-agent.mjs",
+    "build:tts": "node scripts/build-tts-server.mjs",
+    "build:renderer": "tsc -p tsconfig.renderer.json",
+    "build:renderer-react": "vite build",
+    "copy:assets": "node scripts/copy-assets.mjs",
+    "build": "npm run clean && npm run build:app && npm run build:renderer-react && npm run copy:assets",
+    "build:legacy": "npm run clean && npm run build:app && npm run build:renderer && npm run copy:assets",
+    "dev:renderer": "vite",
+    "build:bundle": "npm run build && npm run build:agent",
+    "build:bundle:full": "npm run build && npm run build:agent && npm run build:tts",
+    "start": "npm run ensure:electron && npm run build && electron .",
+    "start:api-only": "VITE_LOCAL_TTS_ENABLED=false LOCAL_TTS_ENABLED=false npm run ensure:electron && VITE_LOCAL_TTS_ENABLED=false npm run build && LOCAL_TTS_ENABLED=false electron .",
+    "build:api-only": "VITE_LOCAL_TTS_ENABLED=false npm run clean && npm run build:app && VITE_LOCAL_TTS_ENABLED=false npm run build:renderer-react && npm run copy:assets",
+    "dev": "npm run start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:python": "uv run --python 3.12 --group dev pytest agent_runtime/tests",
+    "test:agent": "npm run test -- tests/main/agentProcessController.test.ts && npm run test:python",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "voice:scan": "uv run --python 3.12 python -m agent_runtime.voice_assets scan",
+    "voice:transcribe": "uv run --python 3.12 python -m agent_runtime.voice_assets transcribe",
+    "voice:register": "uv run --python 3.12 python -m agent_runtime.voice_assets register",
+    "package:mac": "npm run build:api-only && npm run build:agent && npx electron-builder --mac",
+    "package:mac:dir": "npm run build:api-only && npm run build:agent && npx electron-builder --mac --dir",
+    "package:win": "npm run build:api-only && npm run build:agent && npx electron-builder --win",
+    "package:win:dir": "npm run build:api-only && npm run build:agent && npx electron-builder --win --dir",
+    "package:win:skip-agent": "npm run build:api-only && npx electron-builder --win"
+  },
+  "build": {
+    "appId": "com.awasubaru.companion",
+    "productName": "Awa Subaru",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "!dist/renderer/**",
+      "!dist/agent/**",
+      "!**/*.js.map",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/agent/agent_runtime/",
+        "to": "agent/agent_runtime/",
+        "filter": ["**/*"]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Awa Subaru needs microphone access for voice input."
+      },
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64"]
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Awa Subaru"
+    },
+    "dmg": {
+      "title": "Awa Subaru"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^37.0.0",
+    "electron-builder": "^26.8.1",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "ws": "^8.20.0"
+  }
+}

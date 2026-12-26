@@ -1,0 +1,8 @@
+torch>=2.0
+qwen_tts
+librosa>=0.10
+soundfile
+numpy
+websockets>=12.0
+websocket-client>=1.6.0
+pytest-asyncio>=0.23
